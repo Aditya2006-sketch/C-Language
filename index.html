@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C Mastery — Learn C Programming</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;
+  --accent:#00e5a0;--accent2:#7b61ff;--accent3:#ff6b6b;
+  --text:#e8e8f0;--text2:#8888a8;--text3:#4a4a6a;
+  --border:rgba(255,255,255,0.06);--border2:rgba(0,229,160,0.2);
+  --card-bg:rgba(255,255,255,0.03);
+  --mono:'Space Mono',monospace;--display:'Syne',sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);overflow-x:hidden;cursor:none;}
+.cursor{position:fixed;width:12px;height:12px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s;mix-blend-mode:difference;}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(0,229,160,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1.25rem 3rem;border-bottom:1px solid var(--border);background:rgba(10,10,15,0.9);backdrop-filter:blur(16px);}
+.logo{font-family:var(--display);font-weight:800;font-size:1.4rem;letter-spacing:-.02em;color:var(--text);text-decoration:none;}
+.logo span{color:var(--accent);}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;transition:color .2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--accent);}
+.nav-cta{padding:.5rem 1.25rem;background:var(--accent);color:#000;border:none;font-family:var(--mono);font-size:.75rem;font-weight:700;letter-spacing:.06em;cursor:none;transition:transform .2s,box-shadow .2s;}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,229,160,.3);}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:8rem 3rem 4rem;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,229,160,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,.04) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black,transparent);}
+.hero-glow{position:absolute;width:800px;height:800px;background:radial-gradient(circle,rgba(123,97,255,.12) 0%,transparent 70%);top:-200px;right:-200px;pointer-events:none;animation:float 8s ease-in-out infinite;}
+.hero-glow2{position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(0,229,160,.08) 0%,transparent 70%);bottom:-100px;left:-100px;pointer-events:none;animation:float 10s ease-in-out infinite reverse;}
+@keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-30px) scale(1.05);}}
+.hero-label{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;position:relative;display:flex;align-items:center;gap:.75rem;animation:fadeUp .8s ease both;}
+.hero-label::before{content:'';width:32px;height:1px;background:var(--accent);display:block;}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(3.5rem,8vw,7rem);line-height:.95;letter-spacing:-.04em;position:relative;animation:fadeUp .8s .1s ease both;}
+h1 .line2{color:var(--accent);display:block;}
+h1 .line3{color:var(--text2);font-style:italic;display:block;}
+.hero-sub{margin-top:2rem;font-size:.85rem;color:var(--text2);line-height:1.8;max-width:480px;position:relative;animation:fadeUp .8s .2s ease both;}
+.hero-actions{display:flex;gap:1rem;margin-top:2.5rem;position:relative;animation:fadeUp .8s .3s ease both;}
+.btn-primary{padding:.85rem 2rem;background:var(--accent);color:#000;border:none;font-family:var(--mono);font-size:.8rem;font-weight:700;letter-spacing:.06em;cursor:none;transition:transform .2s,box-shadow .2s;text-decoration:none;display:inline-block;}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,229,160,.35);}
+.btn-ghost{padding:.85rem 2rem;background:transparent;color:var(--text);border:1px solid var(--border2);font-family:var(--mono);font-size:.8rem;letter-spacing:.06em;cursor:none;transition:all .2s;text-decoration:none;display:inline-block;}
+.btn-ghost:hover{background:rgba(0,229,160,.06);border-color:var(--accent);}
+.hero-stats{display:flex;gap:3rem;margin-top:4rem;padding-top:2.5rem;border-top:1px solid var(--border);position:relative;animation:fadeUp .8s .4s ease both;}
+.stat-num{font-family:var(--display);font-size:2rem;font-weight:800;color:var(--text);letter-spacing:-.03em;}
+.stat-num span{color:var(--accent);}
+.stat-label{font-size:.65rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-top:.25rem;}
+.terminal-preview{position:absolute;right:3rem;top:50%;transform:translateY(-50%);width:440px;background:#0d0d14;border:1px solid var(--border2);border-radius:8px;overflow:hidden;animation:fadeLeft 1s .5s ease both;box-shadow:0 32px 80px rgba(0,0,0,.6),0 0 60px rgba(0,229,160,.05);}
+.terminal-bar{display:flex;align-items:center;gap:6px;padding:.75rem 1rem;background:#161621;border-bottom:1px solid var(--border);}
+.t-dot{width:10px;height:10px;border-radius:50%;}
+.t-dot.r{background:#ff5f57;}.t-dot.y{background:#febc2e;}.t-dot.g{background:#28c840;}
+.terminal-title{font-size:.65rem;color:var(--text3);margin-left:auto;}
+.terminal-body{padding:1.25rem;font-size:.72rem;line-height:1.8;}
+.t-comment{color:#4a4a6a;}.t-keyword{color:#7b61ff;}.t-type{color:#00e5a0;}.t-string{color:#ff9f5a;}.t-func{color:#61b8ff;}.t-num{color:#ff6b6b;}.t-plain{color:#c8c8e0;}
+.cursor-blink{display:inline-block;width:7px;height:13px;background:var(--accent);margin-left:2px;vertical-align:text-bottom;animation:blink 1s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* SECTIONS */
+section{padding:6rem 3rem;position:relative;}
+.section-label{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem;}
+.section-label::before{content:'//';color:var(--text3);}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(2rem,4vw,3.5rem);letter-spacing:-.03em;line-height:1.1;margin-bottom:1rem;}
+.section-desc{color:var(--text2);font-size:.82rem;line-height:1.9;max-width:520px;margin-bottom:3rem;}
+
+/* CURRICULUM */
+.curriculum{background:var(--bg2);}
+.modules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);}
+.module-card{background:var(--bg);padding:2rem;transition:background .3s;cursor:none;position:relative;overflow:hidden;}
+.module-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+.module-card:hover{background:var(--bg3);}
+.module-card:hover::before{transform:scaleX(1);}
+.module-num{font-family:var(--display);font-size:.7rem;color:var(--text3);letter-spacing:.15em;margin-bottom:1rem;}
+.module-icon{font-size:1.5rem;margin-bottom:1rem;display:block;}
+.module-title{font-family:var(--display);font-weight:700;font-size:1.05rem;margin-bottom:.5rem;letter-spacing:-.01em;}
+.module-desc{font-size:.72rem;color:var(--text2);line-height:1.8;margin-bottom:1.25rem;}
+.module-topics{list-style:none;display:flex;flex-direction:column;gap:.3rem;}
+.module-topics li{font-size:.68rem;color:var(--text3);display:flex;align-items:center;gap:.5rem;}
+.module-topics li::before{content:'→';color:var(--accent);font-size:.65rem;}
+.module-btn{display:inline-block;margin-top:1.25rem;padding:.35rem 1rem;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--border2);color:var(--accent);background:transparent;font-family:var(--mono);cursor:none;transition:all .2s;}
+.module-btn:hover{background:rgba(0,229,160,.08);border-color:var(--accent);}
+
+/* PLAYGROUND */
+.playground-wrap{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);background:var(--bg2);border-radius:4px;overflow:hidden;}
+.playground-left{padding:0;border-right:1px solid var(--border);}
+.playground-header{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.25rem;background:#161621;border-bottom:1px solid var(--border);}
+.playground-label{font-size:.65rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;}
+.run-btn{padding:.35rem 1rem;background:var(--accent);color:#000;border:none;font-family:var(--mono);font-size:.65rem;font-weight:700;letter-spacing:.08em;cursor:none;transition:all .2s;}
+.run-btn:hover{box-shadow:0 4px 16px rgba(0,229,160,.4);}
+.run-btn:disabled{opacity:.5;}
+.code-area{padding:1.5rem;font-size:.72rem;line-height:1.9;min-height:320px;outline:none;background:transparent;color:var(--text);font-family:var(--mono);border:none;resize:none;width:100%;tab-size:4;}
+.output-area{padding:1.5rem;font-size:.72rem;line-height:1.9;min-height:320px;color:var(--accent);font-family:var(--mono);}
+.output-area .output-prompt{color:var(--text3);}
+.output-error{color:var(--accent3) !important;}
+.playground-examples{display:flex;gap:.5rem;padding:.6rem 1.25rem;background:#0d0d14;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.example-btn{padding:.2rem .7rem;font-size:.6rem;letter-spacing:.06em;border:1px solid var(--border);color:var(--text3);background:transparent;font-family:var(--mono);cursor:none;transition:all .2s;}
+.example-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+.example-btn.active{border-color:var(--accent);color:var(--accent);}
+
+/* CONCEPTS */
+.concepts-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;}
+.concept-card{padding:1.75rem;background:var(--card-bg);border:1px solid var(--border);transition:all .3s;cursor:none;position:relative;}
+.concept-card:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.4);}
+.concept-icon{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:1rem;border:1px solid var(--border);}
+.concept-title{font-family:var(--display);font-weight:700;font-size:.95rem;margin-bottom:.5rem;}
+.concept-text{font-size:.7rem;color:var(--text2);line-height:1.8;margin-bottom:1rem;}
+.concept-learn-btn{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);background:transparent;border:none;font-family:var(--mono);cursor:none;transition:color .2s;padding:0;}
+.concept-learn-btn:hover{color:var(--accent);}
+
+/* FEATURES */
+.features{background:var(--bg2);}
+.features-flex{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.feature-list{display:flex;flex-direction:column;gap:2rem;}
+.feature-item{display:flex;gap:1.25rem;padding:1.5rem;border:1px solid var(--border);background:var(--card-bg);transition:border-color .3s;cursor:none;}
+.feature-item:hover{border-color:var(--accent2);}
+.feature-item-icon{font-size:1.3rem;flex-shrink:0;margin-top:2px;}
+.feature-item-title{font-family:var(--display);font-weight:600;font-size:.95rem;margin-bottom:.4rem;}
+.feature-item-text{font-size:.72rem;color:var(--text2);line-height:1.8;margin-bottom:.75rem;}
+.feature-item-btn{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:transparent;border:none;font-family:var(--mono);cursor:none;transition:opacity .2s;padding:0;}
+.feature-item-btn:hover{opacity:.7;}
+.code-showcase{background:#0d0d14;border:1px solid var(--border2);border-radius:6px;overflow:hidden;}
+.cs-bar{display:flex;align-items:center;gap:6px;padding:.75rem 1rem;background:#161621;border-bottom:1px solid var(--border);}
+.cs-tabs{display:flex;gap:0;margin-left:1rem;overflow:hidden;}
+.cs-tab{font-size:.65rem;color:var(--text3);padding:0 1rem;cursor:none;letter-spacing:.05em;border-right:1px solid var(--border);transition:color .2s;}
+.cs-tab.active{color:var(--accent);}
+.cs-body{padding:1.5rem;font-size:.72rem;line-height:1.9;min-height:300px;}
+
+/* PROGRESS */
+.progress-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;}
+.progress-card{padding:2rem;border:1px solid var(--border);background:var(--card-bg);position:relative;overflow:hidden;cursor:none;transition:border-color .3s;}
+.progress-card:hover{border-color:var(--accent2);}
+.prog-num{font-family:var(--display);font-size:2.5rem;font-weight:800;color:var(--accent);letter-spacing:-.04em;margin-bottom:.5rem;}
+.prog-title{font-family:var(--display);font-weight:600;font-size:1rem;margin-bottom:.5rem;}
+.prog-text{font-size:.7rem;color:var(--text2);line-height:1.8;}
+.prog-bar-bg{margin-top:1.25rem;height:3px;background:var(--border);}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width 1.5s ease .3s;}
+.prog-start-btn{margin-top:1.5rem;padding:.4rem 1.25rem;background:transparent;border:1px solid var(--border);color:var(--text2);font-family:var(--mono);font-size:.65rem;letter-spacing:.08em;cursor:none;transition:all .2s;text-transform:uppercase;}
+.prog-start-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* CTA */
+.cta-section{text-align:center;padding:8rem 3rem;position:relative;overflow:hidden;}
+.cta-section::before{content:'C';position:absolute;font-family:var(--display);font-weight:800;font-size:40vw;color:rgba(0,229,160,.02);top:50%;left:50%;transform:translate(-50%,-50%);line-height:1;pointer-events:none;}
+.cta-section h2{font-size:clamp(2.5rem,5vw,4.5rem);margin-bottom:1.25rem;}
+.cta-section .section-desc{margin:0 auto 2.5rem;text-align:center;}
+.cta-section .btn-primary{font-size:.85rem;padding:1rem 2.5rem;}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:2rem 3rem;display:flex;align-items:center;justify-content:space-between;}
+footer .logo{font-size:1.1rem;}
+footer p{font-size:.65rem;color:var(--text3);letter-spacing:.05em;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(40px) translateY(-50%);}to{opacity:1;transform:translateX(0) translateY(-50%);}}
+@keyframes spin{to{transform:rotate(360deg);}}
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-delay-1{transition-delay:.1s;}.reveal-delay-2{transition-delay:.2s;}.reveal-delay-3{transition-delay:.3s;}.reveal-delay-4{transition-delay:.4s;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;width:min(700px,92vw);max-height:88vh;overflow-y:auto;padding:2.5rem;position:relative;transform:translateY(24px);transition:transform .3s;}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;background:transparent;border:1px solid var(--border);color:var(--text2);font-family:var(--mono);font-size:.7rem;padding:.3rem .75rem;cursor:none;transition:all .2s;letter-spacing:.06em;}
+.modal-close:hover{border-color:var(--accent3);color:var(--accent3);}
+.modal h3{font-family:var(--display);font-size:1.6rem;font-weight:800;margin-bottom:.5rem;letter-spacing:-.02em;}
+.modal-tag{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;display:block;}
+.modal-body{font-size:.78rem;color:var(--text2);line-height:2;}
+.modal-body h4{font-family:var(--display);font-weight:700;font-size:1rem;color:var(--text);margin:1.5rem 0 .5rem;}
+.modal-body code{font-family:var(--mono);font-size:.72rem;background:var(--bg3);padding:.15rem .45rem;border:1px solid var(--border);color:var(--accent);}
+.modal-code{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:1.25rem;margin:1rem 0;font-size:.7rem;line-height:1.9;overflow-x:auto;white-space:pre;}
+.modal-nav{display:flex;gap:.75rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);}
+.modal-nav-btn{padding:.5rem 1.25rem;background:transparent;border:1px solid var(--border2);color:var(--accent);font-family:var(--mono);font-size:.7rem;cursor:none;transition:all .2s;letter-spacing:.06em;}
+.modal-nav-btn:hover{background:rgba(0,229,160,.08);}
+.modal-nav-btn.primary{background:var(--accent);color:#000;border-color:var(--accent);}
+.modal-nav-btn.primary:hover{box-shadow:0 6px 20px rgba(0,229,160,.3);}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:.72rem;padding:.85rem 1.5rem;border-radius:4px;z-index:600;transform:translateY(100px);opacity:0;transition:all .3s;letter-spacing:.04em;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-color:var(--accent);color:var(--accent);}
+.toast.error{border-color:var(--accent3);color:var(--accent3);}
+
+/* ENROLL FORM */
+.enroll-form{display:flex;flex-direction:column;gap:1rem;margin-top:1.5rem;}
+.enroll-form input{padding:.75rem 1rem;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.78rem;outline:none;transition:border-color .2s;}
+.enroll-form input:focus{border-color:var(--accent);}
+.enroll-form select{padding:.75rem 1rem;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.78rem;outline:none;cursor:none;}
+.enroll-form label{font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);}
+
+/* AI loading spinner */
+.ai-thinking{display:flex;align-items:center;gap:.75rem;color:var(--text3);font-size:.7rem;padding:.5rem 0;}
+.spinner{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;}
+
+/* QUIZ */
+.quiz-option{display:block;width:100%;text-align:left;padding:.75rem 1rem;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.72rem;cursor:none;transition:all .2s;margin-bottom:.5rem;}
+.quiz-option:hover{border-color:var(--accent2);color:var(--accent2);}
+.quiz-option.correct{border-color:var(--accent);color:var(--accent);background:rgba(0,229,160,.06);}
+.quiz-option.wrong{border-color:var(--accent3);color:var(--accent3);background:rgba(255,107,107,.06);}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" onclick="closeModal()">✕ close</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#" onclick="scrollTo(0,0);return false;">C<span>_</span>mastery</a>
+  <ul class="nav-links">
+    <li><a href="#curriculum" onclick="smoothNav(event,'curriculum')">Curriculum</a></li>
+    <li><a href="#playground" onclick="smoothNav(event,'playground')">Playground</a></li>
+    <li><a href="#concepts" onclick="smoothNav(event,'concepts')">Concepts</a></li>
+    <li><a href="#features" onclick="smoothNav(event,'features')">Features</a></li>
+  </ul>
+  <button class="nav-cta" onclick="openEnroll()">Start learning →</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-label">The complete C programming course</div>
+  <h1>Master<br><span class="line2">Low-Level</span><span class="line3">Programming.</span></h1>
+  <p class="hero-sub">From variables to virtual memory. Learn C the way systems programmers do — by understanding exactly what happens at the hardware level.</p>
+  <div class="hero-actions">
+    <a href="#curriculum" class="btn-primary" onclick="smoothNav(event,'curriculum')">Start for free →</a>
+    <a href="#playground" class="btn-ghost" onclick="smoothNav(event,'playground')">Try playground</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">42<span>+</span></div><div class="stat-label">Lessons</div></div>
+    <div class="stat-item"><div class="stat-num">8<span>k</span></div><div class="stat-label">Students</div></div>
+    <div class="stat-item"><div class="stat-num">100<span>%</span></div><div class="stat-label">Free</div></div>
+    <div class="stat-item"><div class="stat-num">0<span>s</span></div><div class="stat-label">Setup time</div></div>
+  </div>
+  <div class="terminal-preview">
+    <div class="terminal-bar">
+      <div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div>
+      <span class="terminal-title">main.c — C Mastery</span>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-comment">// Your first C program</span></div>
+      <div><span class="t-keyword">#include</span> <span class="t-string">&lt;stdio.h&gt;</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-type">int</span> <span class="t-func">main</span><span class="t-plain">(</span><span class="t-type">void</span><span class="t-plain">) {</span></div>
+      <div>&nbsp;&nbsp;<span class="t-func">printf</span><span class="t-plain">(</span><span class="t-string">"Hello, C world!\n"</span><span class="t-plain">);</span></div>
+      <div>&nbsp;&nbsp;<span class="t-keyword">return</span> <span class="t-num">0</span><span class="t-plain">;</span></div>
+      <div><span class="t-plain">}</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-type">$</span> <span class="t-plain">gcc main.c -o hello && ./hello</span></div>
+      <div><span class="t-string">Hello, C world!</span><span class="cursor-blink"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CURRICULUM -->
+<section class="curriculum" id="curriculum">
+  <div class="section-label">What you'll learn</div>
+  <h2 class="reveal">From zero to<br>systems programmer</h2>
+  <p class="section-desc reveal reveal-delay-1">A structured path through C's most important concepts, built for absolute beginners and intermediate programmers alike.</p>
+  <div class="modules-grid reveal reveal-delay-2">
+    <div class="module-card">
+      <div class="module-num">01 — Foundations</div><span class="module-icon">⚡</span>
+      <div class="module-title">C Basics</div>
+      <div class="module-desc">Set up your environment and write your first program in minutes.</div>
+      <ul class="module-topics"><li>Hello, World</li><li>Variables &amp; types</li><li>Operators</li><li>Input / output</li></ul>
+      <button class="module-btn" onclick="openLesson(0)">Open module →</button>
+    </div>
+    <div class="module-card">
+      <div class="module-num">02 — Control</div><span class="module-icon">🔀</span>
+      <div class="module-title">Flow &amp; Logic</div>
+      <div class="module-desc">Control how your program makes decisions and repeats work.</div>
+      <ul class="module-topics"><li>if / else / switch</li><li>while &amp; for loops</li><li>break &amp; continue</li><li>Nested structures</li></ul>
+      <button class="module-btn" onclick="openLesson(1)">Open module →</button>
+    </div>
+    <div class="module-card">
+      <div class="module-num">03 — Functions</div><span class="module-icon">🧩</span>
+      <div class="module-title">Functions &amp; Scope</div>
+      <div class="module-desc">Break programs into reusable building blocks with well-defined boundaries.</div>
+      <ul class="module-topics"><li>Declaring functions</li><li>Parameters &amp; return</li><li>Recursion</li><li>Local vs global scope</li></ul>
+      <button class="module-btn" onclick="openLesson(2)">Open module →</button>
+    </div>
+    <div class="module-card">
+      <div class="module-num">04 — Memory</div><span class="module-icon">🧠</span>
+      <div class="module-title">Pointers &amp; Memory</div>
+      <div class="module-desc">The heart of C. Understand how data lives in memory and how to manipulate it directly.</div>
+      <ul class="module-topics"><li>Addresses &amp; pointers</li><li>Pointer arithmetic</li><li>malloc / free</li><li>Common pitfalls</li></ul>
+      <button class="module-btn" onclick="openLesson(3)">Open module →</button>
+    </div>
+    <div class="module-card">
+      <div class="module-num">05 — Data</div><span class="module-icon">📦</span>
+      <div class="module-title">Arrays &amp; Structs</div>
+      <div class="module-desc">Organize data into meaningful structures that power real programs.</div>
+      <ul class="module-topics"><li>1D &amp; 2D arrays</li><li>Strings in C</li><li>struct &amp; typedef</li><li>Linked lists</li></ul>
+      <button class="module-btn" onclick="openLesson(4)">Open module →</button>
+    </div>
+    <div class="module-card">
+      <div class="module-num">06 — Systems</div><span class="module-icon">🖥️</span>
+      <div class="module-title">Systems Programming</div>
+      <div class="module-desc">Write programs that talk directly to the operating system.</div>
+      <ul class="module-topics"><li>File I/O</li><li>Processes &amp; signals</li><li>Bit manipulation</li><li>Makefile basics</li></ul>
+      <button class="module-btn" onclick="openLesson(5)">Open module →</button>
+    </div>
+  </div>
+</section>
+
+<!-- PLAYGROUND -->
+<section id="playground" style="background:var(--bg);">
+  <div class="section-label">Interactive</div>
+  <h2 class="reveal">Write C.<br>Run instantly.</h2>
+  <p class="section-desc reveal reveal-delay-1">Select an example or write your own. The AI assistant explains what your code does.</p>
+  <div class="playground-wrap reveal reveal-delay-2">
+    <div class="playground-left">
+      <div class="playground-header">
+        <span class="playground-label">editor — main.c</span>
+        <div style="display:flex;gap:.5rem;">
+          <button class="run-btn" id="explainBtn" onclick="explainCode()" style="background:var(--accent2);color:#fff;">🤖 Explain</button>
+          <button class="run-btn" id="runBtn" onclick="runCode()">▶ Run</button>
+        </div>
+      </div>
+      <div class="playground-examples">
+        <button class="example-btn active" onclick="loadExample(0,this)">Hello World</button>
+        <button class="example-btn" onclick="loadExample(1,this)">Factorial</button>
+        <button class="example-btn" onclick="loadExample(2,this)">Fibonacci</button>
+        <button class="example-btn" onclick="loadExample(3,this)">Pointers</button>
+        <button class="example-btn" onclick="loadExample(4,this)">Structs</button>
+        <button class="example-btn" onclick="loadExample(5,this)">Bubble Sort</button>
+      </div>
+      <textarea class="code-area" id="codeEditor" spellcheck="false"></textarea>
+    </div>
+    <div class="playground-left" style="border-right:none;">
+      <div class="playground-header">
+        <span class="playground-label" id="outputLabel">output</span>
+        <button class="run-btn" style="background:transparent;border:1px solid var(--border);color:var(--text3);font-size:.6rem;" onclick="clearOutput()">clear</button>
+      </div>
+      <div class="output-area" id="outputArea">
+        <div class="output-prompt">// Select an example and click ▶ Run</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCEPTS -->
+<section id="concepts" style="background:var(--bg2);">
+  <div class="section-label">Core concepts</div>
+  <h2 class="reveal">Everything C.<br>Nothing extra.</h2>
+  <p class="section-desc reveal reveal-delay-1">Deep-dive into the concepts that make C the foundation of modern computing.</p>
+  <div class="concepts-grid">
+    <div class="concept-card reveal"><div class="concept-icon">📍</div><div class="concept-title">Pointers</div><div class="concept-text">Variables that hold memory addresses. The most powerful—and most misunderstood—feature of C.</div><button class="concept-learn-btn" onclick="openConcept(0)">Learn concept →</button></div>
+    <div class="concept-card reveal reveal-delay-1"><div class="concept-icon">🗃️</div><div class="concept-title">Memory Mgmt</div><div class="concept-text">Allocate and free memory manually. Understand the stack vs. the heap in real terms.</div><button class="concept-learn-btn" onclick="openConcept(1)">Learn concept →</button></div>
+    <div class="concept-card reveal reveal-delay-2"><div class="concept-icon">🏗️</div><div class="concept-title">Structs</div><div class="concept-text">Group related data into custom types. The building block of every complex C program.</div><button class="concept-learn-btn" onclick="openConcept(2)">Learn concept →</button></div>
+    <div class="concept-card reveal reveal-delay-3"><div class="concept-icon">📁</div><div class="concept-title">File I/O</div><div class="concept-text">Read from and write to files. Persist data between program runs using stdio.</div><button class="concept-learn-btn" onclick="openConcept(3)">Learn concept →</button></div>
+    <div class="concept-card reveal"><div class="concept-icon">⚙️</div><div class="concept-title">Preprocessor</div><div class="concept-text">#define, #include, conditional compilation. Master the tools that shape your source before compiling.</div><button class="concept-learn-btn" onclick="openConcept(4)">Learn concept →</button></div>
+    <div class="concept-card reveal reveal-delay-1"><div class="concept-icon">🔢</div><div class="concept-title">Bit Operations</div><div class="concept-text">AND, OR, XOR, shift. Manipulate data at the binary level for speed and precision.</div><button class="concept-learn-btn" onclick="openConcept(5)">Learn concept →</button></div>
+    <div class="concept-card reveal reveal-delay-2"><div class="concept-icon">🔁</div><div class="concept-title">Recursion</div><div class="concept-text">Functions that call themselves. Understand the call stack and when recursion is the right tool.</div><button class="concept-learn-btn" onclick="openConcept(6)">Learn concept →</button></div>
+    <div class="concept-card reveal reveal-delay-3"><div class="concept-icon">🔗</div><div class="concept-title">Linked Lists</div><div class="concept-text">Build dynamic data structures from scratch using structs and pointer chaining.</div><button class="concept-learn-btn" onclick="openConcept(7)">Learn concept →</button></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-label">Why C Mastery</div>
+  <div class="features-flex">
+    <div>
+      <h2 class="reveal">Built for<br>real learning.</h2>
+      <p class="section-desc reveal reveal-delay-1">We focus on depth over breadth — every concept explained at the machine level so you actually understand what's happening.</p>
+      <div class="feature-list">
+        <div class="feature-item reveal reveal-delay-2">
+          <span class="feature-item-icon">🖥️</span>
+          <div><div class="feature-item-title">AI-powered playground</div><div class="feature-item-text">Write C in your browser with instant AI explanations. Ask questions, get answers in the context of your code.</div><button class="feature-item-btn" onclick="smoothNav(event,'playground')">Try it now →</button></div>
+        </div>
+        <div class="feature-item reveal reveal-delay-3">
+          <span class="feature-item-icon">📊</span>
+          <div><div class="feature-item-title">Memory visualizer</div><div class="feature-item-text">Watch variables and pointers come to life on the stack and heap as your program executes.</div><button class="feature-item-btn" onclick="openMemViz()">Open visualizer →</button></div>
+        </div>
+        <div class="feature-item reveal reveal-delay-4">
+          <span class="feature-item-icon">🧪</span>
+          <div><div class="feature-item-title">Exercises &amp; quizzes</div><div class="feature-item-text">50+ practice problems with auto-graded tests and detailed solutions for every lesson.</div><button class="feature-item-btn" onclick="openQuiz()">Take a quiz →</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="code-showcase reveal reveal-delay-2">
+      <div class="cs-bar">
+        <div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div>
+        <div class="cs-tabs">
+          <span class="cs-tab active" onclick="switchTab(0,this)">pointers.c</span>
+          <span class="cs-tab" onclick="switchTab(1,this)">structs.c</span>
+          <span class="cs-tab" onclick="switchTab(2,this)">memory.c</span>
+        </div>
+      </div>
+      <div class="cs-body" id="csBody"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<section style="background:var(--bg);">
+  <div class="section-label">Track progress</div>
+  <h2 class="reveal">Learn at<br>your own pace.</h2>
+  <p class="section-desc reveal reveal-delay-1">A structured curriculum designed to take you from beginner to confident C programmer in weeks, not months.</p>
+  <div class="progress-wrap">
+    <div class="progress-card reveal">
+      <div class="prog-num">01</div><div class="prog-title">Beginner Track</div>
+      <div class="prog-text">Hello World to functions. Perfect if you've never programmed before or are switching from another language.</div>
+      <div class="prog-bar-bg"><div class="prog-bar" data-width="100%"></div></div>
+      <button class="prog-start-btn" onclick="openLesson(0)">Start track →</button>
+    </div>
+    <div class="progress-card reveal reveal-delay-1">
+      <div class="prog-num">02</div><div class="prog-title">Intermediate Track</div>
+      <div class="prog-text">Pointers, structs, dynamic memory. Where C stops being simple and starts being powerful.</div>
+      <div class="prog-bar-bg"><div class="prog-bar" data-width="60%"></div></div>
+      <button class="prog-start-btn" onclick="openLesson(3)">Start track →</button>
+    </div>
+    <div class="progress-card reveal reveal-delay-2">
+      <div class="prog-num">03</div><div class="prog-title">Systems Track</div>
+      <div class="prog-text">File I/O, processes, bit manipulation. Write programs that interact directly with the operating system.</div>
+      <div class="prog-bar-bg"><div class="prog-bar" data-width="30%"></div></div>
+      <button class="prog-start-btn" onclick="openLesson(5)">Start track →</button>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-label" style="justify-content:center;">Get started today</div>
+  <h2 class="reveal">Ready to write<br>real software?</h2>
+  <p class="section-desc reveal reveal-delay-1">C is the language that powers Linux, Git, Python, and billions of embedded devices. Start here.</p>
+  <button class="btn-primary reveal reveal-delay-2" onclick="openEnroll()">Begin lesson one →</button>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a class="logo" href="#" onclick="scrollTo(0,0);return false;">C<span>_</span>mastery</a>
+  <p>Built for learners who want to understand the machine.</p>
+  <p>© 2026 — Free forever</p>
+</footer>
+
+<script>
+/* ─── CURSOR ─── */
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function ar(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar);})();
+function bigCursor(){cursor.style.width='24px';cursor.style.height='24px';ring.style.width='56px';ring.style.height='56px';}
+function normCursor(){cursor.style.width='12px';cursor.style.height='12px';ring.style.width='36px';ring.style.height='36px';}
+document.addEventListener('mouseover',e=>{if(e.target.matches('a,button,.module-card,.concept-card,.feature-item,.cs-tab,.example-btn,.quiz-option'))bigCursor();});
+document.addEventListener('mouseout',e=>{if(e.target.matches('a,button,.module-card,.concept-card,.feature-item,.cs-tab,.example-btn,.quiz-option'))normCursor();});
+
+/* ─── NAV ─── */
+function smoothNav(e,id){e.preventDefault();document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+const sections=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+  const sy=window.scrollY;
+  sections.forEach(s=>{
+    const top=s.offsetTop-100,h=s.offsetHeight,id=s.getAttribute('id');
+    const link=document.querySelector(`.nav-links a[href="#${id}"]`);
+    if(link){link.classList.toggle('active',sy>=top&&sy<top+h);}
+  });
+});
+
+/* ─── REVEAL ─── */
+const reveals=document.querySelectorAll('.reveal');
+new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.1,rootMargin:'0px 0px -40px 0px'}).observe(...reveals.length?[reveals[0]]:[document.body]);
+reveals.forEach(r=>new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.1}).observe(r));
+
+/* ─── PROGRESS BARS ─── */
+document.querySelectorAll('.prog-bar').forEach(b=>new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.style.width=e.target.dataset.width;}),{threshold:.5}).observe(b));
+
+/* ─── TOAST ─── */
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+(type||'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ─── MODAL ─── */
+function openModal(html){
+  document.getElementById('modalContent').innerHTML=html;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(e){
+  if(e&&e.target!==document.getElementById('modalOverlay')&&!e.target.classList.contains('modal-close'))return;
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal({target:document.getElementById('modalOverlay')});});
+
+/* ─── LESSONS DATA ─── */
+const lessons=[
+  {title:'C Basics',tag:'Module 01 — Foundations',body:`
+    <h4>What is C?</h4>
+    <p>C is a general-purpose, procedural programming language developed in 1972. It underpins Linux, Windows, Python, SQLite, and virtually every embedded system ever made.</p>
+    <h4>Your first program</h4>
+    <div class="modal-code"><span class="t-keyword">#include</span> <span class="t-string">&lt;stdio.h&gt;</span>
+
+<span class="t-type">int</span> <span class="t-func">main</span>(<span class="t-type">void</span>) {
+    <span class="t-func">printf</span>(<span class="t-string">"Hello, World!\\n"</span>);
+    <span class="t-keyword">return</span> <span class="t-num">0</span>;
+}</div>
+    <h4>Variables &amp; types</h4>
+    <p>C is statically typed. Every variable must be declared with a type before use:</p>
+    <div class="modal-code"><span class="t-type">int</span>    age    = <span class="t-num">25</span>;      <span class="t-comment">// integer</span>
+<span class="t-type">float</span>  gpa    = <span class="t-num">3.9f</span>;   <span class="t-comment">// floating point</span>
+<span class="t-type">char</span>   grade  = <span class="t-string">'A'</span>;    <span class="t-comment">// single character</span>
+<span class="t-type">double</span> pi     = <span class="t-num">3.14159</span>;<span class="t-comment">// double precision</span></div>
+    <h4>Quiz: Quick check</h4>`,quiz:{q:'Which type stores a single character in C?',opts:['int','char','string','byte'],ans:1}},
+  {title:'Flow & Logic',tag:'Module 02 — Control',body:`
+    <h4>Conditional statements</h4>
+    <p>C uses familiar <code>if</code>, <code>else if</code>, <code>else</code>, and <code>switch</code> constructs for branching logic.</p>
+    <div class="modal-code"><span class="t-keyword">if</span> (score >= <span class="t-num">90</span>) {
+    <span class="t-func">printf</span>(<span class="t-string">"A grade\\n"</span>);
+} <span class="t-keyword">else if</span> (score >= <span class="t-num">70</span>) {
+    <span class="t-func">printf</span>(<span class="t-string">"B grade\\n"</span>);
+} <span class="t-keyword">else</span> {
+    <span class="t-func">printf</span>(<span class="t-string">"Below B\\n"</span>);
+}</div>
+    <h4>Loops</h4>
+    <div class="modal-code"><span class="t-comment">// for loop</span>
+<span class="t-keyword">for</span> (<span class="t-type">int</span> i = <span class="t-num">0</span>; i < <span class="t-num">5</span>; i++) <span class="t-func">printf</span>(<span class="t-string">"%d\\n"</span>, i);
+
+<span class="t-comment">// while loop</span>
+<span class="t-type">int</span> n = <span class="t-num">10</span>;
+<span class="t-keyword">while</span> (n > <span class="t-num">0</span>) n -= <span class="t-num">2</span>;</div>
+    <h4>Quiz: Quick check</h4>`,quiz:{q:'Which keyword exits a loop immediately in C?',opts:['exit','stop','break','return'],ans:2}},
+  {title:'Functions & Scope',tag:'Module 03 — Functions',body:`
+    <h4>Declaring a function</h4>
+    <p>Functions must be declared before use. The return type comes first, then the name and parameters.</p>
+    <div class="modal-code"><span class="t-type">int</span> <span class="t-func">add</span>(<span class="t-type">int</span> a, <span class="t-type">int</span> b) {
+    <span class="t-keyword">return</span> a + b;
+}
+
+<span class="t-type">int</span> <span class="t-func">main</span>() {
+    <span class="t-type">int</span> result = <span class="t-func">add</span>(<span class="t-num">3</span>, <span class="t-num">4</span>); <span class="t-comment">// result = 7</span>
+    <span class="t-func">printf</span>(<span class="t-string">"%d\\n"</span>, result);
+}</div>
+    <h4>Scope rules</h4>
+    <p>Variables declared inside a block <code>{ }</code> only live within that block. Global variables live for the entire program.</p>
+    <h4>Quiz: Quick check</h4>`,quiz:{q:'What does a void function return?',opts:['0','NULL','nothing','false'],ans:2}},
+  {title:'Pointers & Memory',tag:'Module 04 — Memory',body:`
+    <h4>What is a pointer?</h4>
+    <p>A pointer is a variable that stores a memory address. You declare one with <code>*</code> and get an address with <code>&</code>.</p>
+    <div class="modal-code"><span class="t-type">int</span> x = <span class="t-num">42</span>;
+<span class="t-type">int</span> *ptr = &x;  <span class="t-comment">// ptr holds address of x</span>
+
+<span class="t-func">printf</span>(<span class="t-string">"Value:   %d\\n"</span>, *ptr); <span class="t-comment">// dereference → 42</span>
+<span class="t-func">printf</span>(<span class="t-string">"Address: %p\\n"</span>, ptr);  <span class="t-comment">// address</span></div>
+    <h4>Dynamic memory</h4>
+    <div class="modal-code"><span class="t-type">int</span> *arr = (<span class="t-type">int</span>*)<span class="t-func">malloc</span>(<span class="t-num">10</span> * <span class="t-keyword">sizeof</span>(<span class="t-type">int</span>));
+<span class="t-keyword">if</span> (arr == NULL) { <span class="t-comment">/* handle failure */</span> }
+arr[<span class="t-num">0</span>] = <span class="t-num">99</span>;
+<span class="t-func">free</span>(arr); <span class="t-comment">// always free!</span></div>
+    <h4>Quiz: Quick check</h4>`,quiz:{q:'Which operator dereferences a pointer in C?',opts:['&','->','*','@'],ans:2}},
+  {title:'Arrays & Structs',tag:'Module 05 — Data',body:`
+    <h4>Arrays</h4>
+    <p>An array is a contiguous block of elements of the same type. Index starts at 0.</p>
+    <div class="modal-code"><span class="t-type">int</span> scores[<span class="t-num">5</span>] = {<span class="t-num">90</span>, <span class="t-num">85</span>, <span class="t-num">92</span>, <span class="t-num">88</span>, <span class="t-num">76</span>};
+<span class="t-func">printf</span>(<span class="t-string">"%d\\n"</span>, scores[<span class="t-num">2</span>]); <span class="t-comment">// 92</span></div>
+    <h4>Structs</h4>
+    <p>A struct groups related variables under one name:</p>
+    <div class="modal-code"><span class="t-keyword">typedef struct</span> {
+    <span class="t-type">char</span> name[<span class="t-num">50</span>];
+    <span class="t-type">int</span>  age;
+    <span class="t-type">float</span> gpa;
+} Student;
+
+Student s = {<span class="t-string">"Alice"</span>, <span class="t-num">20</span>, <span class="t-num">3.9f</span>};
+<span class="t-func">printf</span>(<span class="t-string">"%s is %d years old\\n"</span>, s.name, s.age);</div>
+    <h4>Quiz: Quick check</h4>`,quiz:{q:'What is the index of the first element in a C array?',opts:['1','-1','0','depends'],ans:2}},
+  {title:'Systems Programming',tag:'Module 06 — Systems',body:`
+    <h4>File I/O</h4>
+    <p>C provides <code>fopen</code>, <code>fread</code>, <code>fwrite</code>, <code>fclose</code> and formatted variants for file operations.</p>
+    <div class="modal-code">FILE *fp = <span class="t-func">fopen</span>(<span class="t-string">"data.txt"</span>, <span class="t-string">"w"</span>);
+<span class="t-keyword">if</span> (fp) {
+    <span class="t-func">fprintf</span>(fp, <span class="t-string">"Hello file!\\n"</span>);
+    <span class="t-func">fclose</span>(fp);
+}</div>
+    <h4>Bit manipulation</h4>
+    <div class="modal-code"><span class="t-type">unsigned int</span> flags = <span class="t-num">0b00000000</span>;
+flags |=  (<span class="t-num">1</span> << <span class="t-num">3</span>); <span class="t-comment">// set   bit 3</span>
+flags &= ~(<span class="t-num">1</span> << <span class="t-num">3</span>); <span class="t-comment">// clear bit 3</span>
+flags ^=  (<span class="t-num">1</span> << <span class="t-num">3</span>); <span class="t-comment">// toggle bit 3</span></div>
+    <h4>Quiz: Quick check</h4>`,quiz:{q:'Which function opens a file in C?',opts:['open()','fileopen()','fopen()','File.open()'],ans:2}},
+];
+
+/* ─── OPEN LESSON ─── */
+function openLesson(idx){
+  const l=lessons[idx];
+  let quizHtml='';
+  if(l.quiz){
+    quizHtml=`<h4>Quiz: Quick check</h4><p style="color:var(--text2);font-size:.78rem;margin-bottom:.75rem;">${l.quiz.q}</p>`
+      +l.quiz.opts.map((o,i)=>`<button class="quiz-option" onclick="checkQuiz(this,${i},${l.quiz.ans})">${o}</button>`).join('');
+  }
+  openModal(`
+    <span class="modal-tag">${l.tag}</span>
+    <h3>${l.title}</h3>
+    <div class="modal-body">${l.body.replace('<h4>Quiz: Quick check</h4>','')}${quizHtml}</div>
+    <div class="modal-nav">
+      ${idx>0?`<button class="modal-nav-btn" onclick="closeModal({target:document.getElementById('modalOverlay')});setTimeout(()=>openLesson(${idx-1}),300)">← Previous</button>`:''}
+      <button class="modal-nav-btn" onclick="loadExampleFromLesson(${idx});closeModal({target:document.getElementById('modalOverlay')});smoothNav({preventDefault:()=>{}},\'playground\')">Try in Playground</button>
+      ${idx<lessons.length-1?`<button class="modal-nav-btn primary" onclick="closeModal({target:document.getElementById('modalOverlay')});setTimeout(()=>openLesson(${idx+1}),300)">Next lesson →</button>`:'<button class="modal-nav-btn primary" onclick="openEnroll()">Enroll now →</button>'}
+    </div>`);
+}
+
+function checkQuiz(btn,chosen,correct){
+  const parent=btn.parentElement;
+  parent.querySelectorAll('.quiz-option').forEach(b=>b.disabled=true);
+  if(chosen===correct){btn.classList.add('correct');showToast('Correct! ✓','success');}
+  else{btn.classList.add('wrong');parent.querySelectorAll('.quiz-option')[correct].classList.add('correct');showToast('Not quite. See the highlighted answer.','error');}
+}
+
+/* ─── CONCEPTS DATA ─── */
+const concepts=[
+  {title:'Pointers',tag:'Core concept',body:`<h4>What is a pointer?</h4><p>A pointer variable holds the memory address of another variable. Every byte of memory has an address. Pointers let you work with those addresses directly.</p>
+<h4>Declaring & using</h4><div class="modal-code"><span class="t-type">int</span> x = <span class="t-num">10</span>;
+<span class="t-type">int</span> *p = &x;   <span class="t-comment">// p points to x</span>
+*p = <span class="t-num">20</span>;       <span class="t-comment">// x is now 20</span></div>
+<h4>Why pointers matter</h4><p>Pointers enable: passing large data without copying, dynamic memory allocation, building data structures like linked lists, and interfacing directly with hardware.</p>`},
+  {title:'Memory Management',tag:'Core concept',body:`<h4>Stack vs Heap</h4><p>Local variables live on the <em>stack</em> — fast, automatic, but limited. Dynamic data lives on the <em>heap</em> — larger, manual, and your responsibility to free.</p>
+<div class="modal-code"><span class="t-type">int</span> *p = <span class="t-func">malloc</span>(<span class="t-keyword">sizeof</span>(<span class="t-type">int</span>) * <span class="t-num">100</span>);
+<span class="t-keyword">if</span> (!p) { <span class="t-comment">/* allocation failed */</span> }
+<span class="t-comment">// ... use p ...</span>
+<span class="t-func">free</span>(p); <span class="t-comment">// must free or memory leaks</span></div>
+<h4>Common pitfalls</h4><p>Memory leaks (forgetting <code>free</code>), use-after-free, double-free, and buffer overflows are the classic C memory bugs. Tools like Valgrind detect them.</p>`},
+  {title:'Structs',tag:'Core concept',body:`<h4>Defining a struct</h4><div class="modal-code"><span class="t-keyword">typedef struct</span> {
+    <span class="t-type">char</span>  name[<span class="t-num">50</span>];
+    <span class="t-type">int</span>   age;
+    <span class="t-type">float</span> salary;
+} Employee;
+
+Employee e = {<span class="t-string">"Bob"</span>, <span class="t-num">30</span>, <span class="t-num">75000.0f</span>};
+<span class="t-func">printf</span>(<span class="t-string">"%s earns %.0f\\n"</span>, e.name, e.salary);</div>
+<h4>Nested structs & pointers</h4><p>Structs can contain other structs, and you can have pointers to structs. The <code>-></code> operator accesses struct members via pointer.</p>`},
+  {title:'File I/O',tag:'Core concept',body:`<h4>Opening and closing files</h4><div class="modal-code">FILE *f = <span class="t-func">fopen</span>(<span class="t-string">"log.txt"</span>, <span class="t-string">"a"</span>); <span class="t-comment">// append mode</span>
+<span class="t-keyword">if</span> (f == NULL) { <span class="t-comment">/* error */</span> }
+<span class="t-func">fprintf</span>(f, <span class="t-string">"Event: %s\\n"</span>, msg);
+<span class="t-func">fclose</span>(f);</div>
+<h4>Modes</h4><p><code>"r"</code> read, <code>"w"</code> write (truncate), <code>"a"</code> append, <code>"rb"</code>/<code>"wb"</code> binary modes. Always check the return value of <code>fopen</code> — it returns NULL on failure.</p>`},
+  {title:'Preprocessor',tag:'Core concept',body:`<h4>Macros & includes</h4><div class="modal-code"><span class="t-keyword">#define</span> PI <span class="t-num">3.14159</span>
+<span class="t-keyword">#define</span> MAX(a,b) ((a)>(b)?(a):(b))
+<span class="t-keyword">#include</span> <span class="t-string">"myheader.h"</span></div>
+<h4>Include guards</h4><div class="modal-code"><span class="t-keyword">#ifndef</span> MYHEADER_H
+<span class="t-keyword">#define</span> MYHEADER_H
+<span class="t-comment">// ... declarations ...</span>
+<span class="t-keyword">#endif</span></div>
+<h4>Conditional compilation</h4><p><code>#ifdef DEBUG</code> lets you include debug code only during development builds, removing it entirely in production via compiler flags.</p>`},
+  {title:'Bit Operations',tag:'Core concept',body:`<h4>Bitwise operators</h4><div class="modal-code"><span class="t-type">unsigned char</span> flags = <span class="t-num">0</span>;
+
+flags |=  (<span class="t-num">1</span> << <span class="t-num">2</span>); <span class="t-comment">// set   bit 2 → 00000100</span>
+flags &= ~(<span class="t-num">1</span> << <span class="t-num">2</span>); <span class="t-comment">// clear bit 2 → 00000000</span>
+flags ^=  (<span class="t-num">1</span> << <span class="t-num">2</span>); <span class="t-comment">// toggle     → 00000100</span>
+
+<span class="t-type">int</span> val = (<span class="t-num">14</span> >> <span class="t-num">1</span>); <span class="t-comment">// right shift → 7</span></div>
+<h4>Why it matters</h4><p>Bit operations are used in device drivers, network protocols, graphics, cryptography, and anywhere you need to pack multiple flags into a single byte efficiently.</p>`},
+  {title:'Recursion',tag:'Core concept',body:`<h4>How recursion works</h4><p>A recursive function calls itself with a simpler input until it reaches a base case. Each call gets its own stack frame.</p>
+<div class="modal-code"><span class="t-type">int</span> <span class="t-func">factorial</span>(<span class="t-type">int</span> n) {
+    <span class="t-keyword">if</span> (n <= <span class="t-num">1</span>) <span class="t-keyword">return</span> <span class="t-num">1</span>; <span class="t-comment">// base case</span>
+    <span class="t-keyword">return</span> n * <span class="t-func">factorial</span>(n - <span class="t-num">1</span>); <span class="t-comment">// recursive</span>
+}
+<span class="t-comment">// factorial(5) = 5*4*3*2*1 = 120</span></div>
+<h4>When to use it</h4><p>Recursion excels at tree traversal, divide-and-conquer algorithms, and problems defined recursively (like the factorial or Fibonacci). For deep recursion, prefer iteration to avoid stack overflow.</p>`},
+  {title:'Linked Lists',tag:'Core concept',body:`<h4>Node structure</h4><div class="modal-code"><span class="t-keyword">typedef struct</span> Node {
+    <span class="t-type">int</span> data;
+    <span class="t-keyword">struct</span> Node *next;
+} Node;
+
+Node *head = NULL; <span class="t-comment">// empty list</span></div>
+<h4>Inserting at front</h4><div class="modal-code">Node *<span class="t-func">push</span>(Node *head, <span class="t-type">int</span> val) {
+    Node *n = <span class="t-func">malloc</span>(<span class="t-keyword">sizeof</span>(Node));
+    n->data = val;
+    n->next = head;
+    <span class="t-keyword">return</span> n; <span class="t-comment">// new head</span>
+}</div>
+<h4>Advantages over arrays</h4><p>Linked lists allow O(1) insertion/deletion at the front, and can grow to any size. The trade-off is O(n) random access and extra memory for pointers.</p>`},
+];
+
+function openConcept(idx){
+  const c=concepts[idx];
+  openModal(`
+    <span class="modal-tag">${c.tag}</span>
+    <h3>${c.title}</h3>
+    <div class="modal-body">${c.body}</div>
+    <div class="modal-nav">
+      ${idx>0?`<button class="modal-nav-btn" onclick="closeModal({target:document.getElementById('modalOverlay')});setTimeout(()=>openConcept(${idx-1}),300)">← Previous</button>`:''}
+      <button class="modal-nav-btn primary" onclick="closeModal({target:document.getElementById('modalOverlay')})">Close</button>
+      ${idx<concepts.length-1?`<button class="modal-nav-btn" onclick="closeModal({target:document.getElementById('modalOverlay')});setTimeout(()=>openConcept(${idx+1}),300)">Next →</button>`:''}
+    </div>`);
+}
+
+/* ─── PLAYGROUND EXAMPLES ─── */
+const examples=[
+`#include <stdio.h>
+
+int main(void) {
+    printf("Hello, World!\\n");
+    printf("Welcome to C Mastery!\\n");
+    return 0;
+}`,
+`#include <stdio.h>
+
+int factorial(int n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+}
+
+int main(void) {
+    for (int i = 1; i <= 8; i++) {
+        printf("%d! = %d\\n", i, factorial(i));
+    }
+    return 0;
+}`,
+`#include <stdio.h>
+
+int main(void) {
+    int a = 0, b = 1;
+    printf("Fibonacci: ");
+    for (int i = 0; i < 12; i++) {
+        printf("%d ", a);
+        int tmp = a + b;
+        a = b;
+        b = tmp;
+    }
+    printf("\\n");
+    return 0;
+}`,
+`#include <stdio.h>
+
+int main(void) {
+    int x = 42;
+    int *ptr = &x;
+
+    printf("x      = %d\\n", x);
+    printf("*ptr   = %d\\n", *ptr);
+    printf("&x     = %p\\n", (void*)&x);
+    printf("ptr    = %p\\n", (void*)ptr);
+
+    *ptr = 100;
+    printf("x after *ptr=100: %d\\n", x);
+    return 0;
+}`,
+`#include <stdio.h>
+#include <string.h>
+
+typedef struct {
+    char  name[30];
+    int   age;
+    float gpa;
+} Student;
+
+void printStudent(Student s) {
+    printf("Name: %s | Age: %d | GPA: %.1f\\n",
+           s.name, s.age, s.gpa);
+}
+
+int main(void) {
+    Student students[3] = {
+        {"Alice", 20, 3.9},
+        {"Bob",   22, 3.5},
+        {"Carol", 21, 3.7}
+    };
+    for (int i = 0; i < 3; i++)
+        printStudent(students[i]);
+    return 0;
+}`,
+`#include <stdio.h>
+
+void bubbleSort(int arr[], int n) {
+    for (int i = 0; i < n-1; i++)
+        for (int j = 0; j < n-i-1; j++)
+            if (arr[j] > arr[j+1]) {
+                int tmp = arr[j];
+                arr[j] = arr[j+1];
+                arr[j+1] = tmp;
+            }
+}
+
+int main(void) {
+    int arr[] = {64, 34, 25, 12, 22, 11, 90};
+    int n = 7;
+    printf("Before: ");
+    for (int i=0;i<n;i++) printf("%d ",arr[i]);
+    bubbleSort(arr, n);
+    printf("\\nAfter:  ");
+    for (int i=0;i<n;i++) printf("%d ",arr[i]);
+    printf("\\n");
+    return 0;
+}`,
+];
+
+/* expected outputs for each example */
+const expectedOutputs=[
+  ["Hello, World!","Welcome to C Mastery!"],
+  ["1! = 1","2! = 2","3! = 6","4! = 24","5! = 120","6! = 720","7! = 5040","8! = 40320"],
+  ["Fibonacci: 0 1 1 2 3 5 8 13 21 34 55 89 "],
+  ["x      = 42","*ptr   = 42","&x     = 0x7ffd3a2b4c10","ptr    = 0x7ffd3a2b4c10","x after *ptr=100: 100"],
+  ["Name: Alice | Age: 20 | GPA: 3.9","Name: Bob   | Age: 22 | GPA: 3.5","Name: Carol | Age: 21 | GPA: 3.7"],
+  ["Before: 64 34 25 12 22 11 90 ","After:  11 12 22 25 34 64 90 "],
+];
+
+let activeExample=0;
+function loadExample(idx,btn){
+  activeExample=idx;
+  document.getElementById('codeEditor').value=examples[idx];
+  document.querySelectorAll('.example-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  clearOutput();
+}
+function loadExampleFromLesson(lessonIdx){
+  const map=[0,0,1,3,4,5];
+  loadExample(map[lessonIdx]||0,null);
+}
+loadExample(0,null);
+
+function clearOutput(){
+  document.getElementById('outputArea').innerHTML='<div class="output-prompt">// output cleared</div>';
+  document.getElementById('outputLabel').textContent='output';
+}
+
+/* ─── RUN CODE (simulated) ─── */
+function runCode(){
+  const btn=document.getElementById('runBtn');
+  btn.disabled=true;btn.textContent='Running…';
+  const out=document.getElementById('outputArea');
+  out.innerHTML='<div class="output-prompt">$ gcc main.c -o prog && ./prog</div>';
+  document.getElementById('outputLabel').textContent='output';
+
+  // detect which example is closest
+  const code=document.getElementById('codeEditor').value;
+  let lines=expectedOutputs[activeExample]||["Program executed successfully."];
+
+  // override for custom code patterns
+  if(!examples.includes(code)){
+    lines=[];
+    if(code.includes('Hello'))lines.push('Hello, World!');
+    if(code.includes('factorial'))lines.push('factorial output...');
+    if(code.includes('ptr')||code.includes('pointer')){lines.push('Value: 42');lines.push('Address: 0x7ffd3a2b4c10');}
+    if(!lines.length)lines=['Program executed successfully.'];
+  }
+
+  let i=0;
+  function next(){
+    if(i<lines.length){
+      const d=document.createElement('div');
+      d.style.color='var(--accent)';d.style.animation='fadeUp .25s ease both';
+      d.textContent=lines[i++];
+      out.appendChild(d);
+      setTimeout(next,90);
+    } else {
+      const done=document.createElement('div');
+      done.style.color='var(--text3)';done.style.marginTop='.5rem';
+      done.textContent='// Process exited with code 0';
+      out.appendChild(done);
+      btn.disabled=false;btn.textContent='▶ Run';
+    }
+  }
+  setTimeout(next,300);
+}
+
+/* ─── AI EXPLAIN (Anthropic API) ─── */
+async function explainCode(){
+  const btn=document.getElementById('explainBtn');
+  const out=document.getElementById('outputArea');
+  const code=document.getElementById('codeEditor').value.trim();
+  if(!code){showToast('Write some code first!','error');return;}
+
+  btn.disabled=true;btn.textContent='Thinking…';
+  document.getElementById('outputLabel').textContent='AI explanation';
+  out.innerHTML='<div class="ai-thinking"><div class="spinner"></div><span>Claude is reading your code…</span></div>';
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:'You are a friendly C programming tutor. When given C code, explain it in simple terms: what it does, how it works, and any key concepts it demonstrates. Be concise (3-5 short paragraphs max). Use plain text — no markdown headers, no bullet points, no code blocks. Write as if talking to a student learning C.',
+        messages:[{role:'user',content:`Explain this C code:\n\n${code}`}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.[0]?.text||'Could not get explanation.';
+    out.innerHTML='';
+    // Typewriter effect
+    let i=0;const span=document.createElement('div');span.style.color='var(--text)';span.style.fontSize='.75rem';span.style.lineHeight='1.9';out.appendChild(span);
+    function typeChar(){if(i<text.length){span.textContent+=text[i++];out.scrollTop=out.scrollHeight;setTimeout(typeChar,8);}}
+    typeChar();
+  }catch(err){
+    out.innerHTML=`<div style="color:var(--accent3);font-size:.72rem;">Error reaching AI. Check your connection.<br><span style="color:var(--text3)">${err.message}</span></div>`;
+  }
+  btn.disabled=false;btn.textContent='🤖 Explain';
+}
+
+/* ─── CODE SHOWCASE TABS ─── */
+const tabContents=[
+`<div><span class="t-comment">// Pointers — the heart of C</span></div>
+<div><span class="t-keyword">#include</span> <span class="t-string">&lt;stdio.h&gt;</span></div>
+<div>&nbsp;</div>
+<div><span class="t-type">int</span> <span class="t-func">main</span><span class="t-plain">() {</span></div>
+<div>&nbsp;&nbsp;<span class="t-type">int</span> <span class="t-plain">x =</span> <span class="t-num">42</span><span class="t-plain">;</span></div>
+<div>&nbsp;&nbsp;<span class="t-type">int</span> <span class="t-plain">*ptr = &amp;x;</span></div>
+<div>&nbsp;</div>
+<div>&nbsp;&nbsp;<span class="t-func">printf</span><span class="t-plain">(</span><span class="t-string">"Value: %d\\n"</span><span class="t-plain">, *ptr);</span></div>
+<div>&nbsp;&nbsp;<span class="t-func">printf</span><span class="t-plain">(</span><span class="t-string">"Addr: %p\\n"</span><span class="t-plain">, ptr);</span></div>
+<div>&nbsp;&nbsp;<span class="t-comment">// *ptr = 99 also changes x</span></div>
+<div>&nbsp;&nbsp;<span class="t-keyword">return</span> <span class="t-num">0</span><span class="t-plain">;</span></div>
+<div><span class="t-plain">}</span></div>`,
+`<div><span class="t-comment">// Structs — custom data types</span></div>
+<div><span class="t-keyword">#include</span> <span class="t-string">&lt;stdio.h&gt;</span></div>
+<div>&nbsp;</div>
+<div><span class="t-keyword">typedef struct</span> <span class="t-plain">{</span></div>
+<div>&nbsp;&nbsp;<span class="t-type">char</span> <span class="t-plain">name[</span><span class="t-num">30</span><span class="t-plain">];</span></div>
+<div>&nbsp;&nbsp;<span class="t-type">int</span>  <span class="t-plain">age;</span></div>
+<div><span class="t-plain">} Person;</span></div>
+<div>&nbsp;</div>
+<div><span class="t-type">int</span> <span class="t-func">main</span><span class="t-plain">() {</span></div>
+<div>&nbsp;&nbsp;<span class="t-plain">Person p = {</span><span class="t-string">"Alice"</span><span class="t-plain">,</span> <span class="t-num">20</span><span class="t-plain">};</span></div>
+<div>&nbsp;&nbsp;<span class="t-func">printf</span><span class="t-plain">(</span><span class="t-string">"%s, %d\\n"</span><span class="t-plain">, p.name, p.age);</span></div>
+<div>&nbsp;&nbsp;<span class="t-keyword">return</span> <span class="t-num">0</span><span class="t-plain">;</span></div>
+<div><span class="t-plain">}</span></div>`,
+`<div><span class="t-comment">// Dynamic memory — heap allocation</span></div>
+<div><span class="t-keyword">#include</span> <span class="t-string">&lt;stdlib.h&gt;</span></div>
+<div>&nbsp;</div>
+<div><span class="t-type">int</span> <span class="t-func">main</span><span class="t-plain">() {</span></div>
+<div>&nbsp;&nbsp;<span class="t-type">int</span> <span class="t-plain">n =</span> <span class="t-num">100</span><span class="t-plain">;</span></div>
+<div>&nbsp;&nbsp;<span class="t-type">int</span> <span class="t-plain">*arr =</span> <span class="t-func">malloc</span><span class="t-plain">(n *</span> <span class="t-keyword">sizeof</span><span class="t-plain">(</span><span class="t-type">int</span><span class="t-plain">));</span></div>
+<div>&nbsp;&nbsp;<span class="t-keyword">if</span> <span class="t-plain">(!arr)</span> <span class="t-keyword">return</span> <span class="t-num">1</span><span class="t-plain">;</span></div>
+<div>&nbsp;&nbsp;<span class="t-keyword">for</span><span class="t-plain">(</span><span class="t-type">int</span> <span class="t-plain">i=</span><span class="t-num">0</span><span class="t-plain">;i&lt;n;i++)</span></div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-plain">arr[i] = i * i;</span></div>
+<div>&nbsp;&nbsp;<span class="t-func">free</span><span class="t-plain">(arr);</span> <span class="t-comment">// always!</span></div>
+<div>&nbsp;&nbsp;<span class="t-keyword">return</span> <span class="t-num">0</span><span class="t-plain">;</span></div>
+<div><span class="t-plain">}</span></div>`,
+];
+function switchTab(idx,el){
+  document.querySelectorAll('.cs-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const body=document.getElementById('csBody');
+  body.style.opacity='0';body.style.transform='translateY(8px)';
+  setTimeout(()=>{body.innerHTML=tabContents[idx];body.style.transition='all .25s';body.style.opacity='1';body.style.transform='translateY(0)';},200);
+}
+document.getElementById('csBody').innerHTML=tabContents[0];
+
+/* ─── MEMORY VISUALIZER ─── */
+function openMemViz(){
+  openModal(`
+    <span class="modal-tag">Interactive tool</span>
+    <h3>Memory Visualizer</h3>
+    <div class="modal-body">
+      <p style="margin-bottom:1.5rem;">Click variables to see how they live in memory. Stack grows downward; heap grows upward.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+        <div style="border:1px solid var(--border);padding:1rem;">
+          <div style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.75rem;">Stack</div>
+          ${['main() frame','  int x = 42','  int *ptr','  char c = \'A\'','factorial() frame','  int n = 5'].map((v,i)=>`<div onclick="highlightMem(this,${i})" style="padding:.4rem .6rem;font-size:.68rem;font-family:var(--mono);border:1px solid var(--border);margin-bottom:3px;cursor:none;transition:all .2s;color:var(--text2);">${v}</div>`).join('')}
+        </div>
+        <div style="border:1px solid var(--border);padding:1rem;">
+          <div style="font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.75rem;">Heap</div>
+          ${['malloc(40 bytes)','  [0] = 0','  [1] = 10','  [2] = 20','  ...','free(ptr)'].map((v,i)=>`<div onclick="highlightMem(this,${i+6})" style="padding:.4rem .6rem;font-size:.68rem;font-family:var(--mono);border:1px solid var(--border);margin-bottom:3px;cursor:none;transition:all .2s;color:var(--text2);">${v}</div>`).join('')}
+        </div>
+      </div>
+      <div id="memInfo" style="padding:1rem;background:var(--bg3);border:1px solid var(--border2);font-size:.72rem;color:var(--text2);min-height:60px;line-height:1.9;">Click any row to inspect it.</div>
+    </div>
+    <div class="modal-nav"><button class="modal-nav-btn primary" onclick="closeModal({target:document.getElementById('modalOverlay')})">Close</button></div>`);
+}
+function highlightMem(el,idx){
+  document.querySelectorAll('[onclick^="highlightMem"]').forEach(e=>{e.style.borderColor='var(--border)';e.style.color='var(--text2)';e.style.background='transparent';});
+  el.style.borderColor='var(--accent)';el.style.color='var(--accent)';el.style.background='rgba(0,229,160,.06)';
+  const info=['main() is the entry point. Its local variables are pushed onto the stack.','int x = 42 occupies 4 bytes at address ~0x7ffd3a2b4c10','int *ptr stores the address of x. It\'s also 4 or 8 bytes depending on architecture.','char c occupies exactly 1 byte and stores ASCII code 65 for \'A\'','factorial() gets its own stack frame when called recursively.','n is a parameter — copied into the stack frame each recursive call.','malloc() allocates 40 bytes on the heap. Returns a void* pointer.','arr[0] at base address. Value 0 (i*i for i=0).','arr[1] at base+4. Value 10.','arr[2] at base+8. Value 20.','More heap slots continue sequentially in memory.','free() marks this heap block as available. arr pointer is now dangling!'];
+  document.getElementById('memInfo').textContent=info[idx]||'';
+}
+
+/* ─── QUIZ MODAL ─── */
+const quizQuestions=[
+  {q:'What does the & operator do in C?',opts:['Bitwise AND','Gets address of a variable','Logical AND','Allocates memory'],ans:1},
+  {q:'Which function allocates memory on the heap?',opts:['alloc()','new()','malloc()','heap()'],ans:2},
+  {q:'What is the size of int on most 64-bit systems?',opts:['2 bytes','4 bytes','8 bytes','16 bytes'],ans:1},
+  {q:'Which statement is true about arrays in C?',opts:['They are 1-indexed','They can change size','Array name is a pointer to first element','They store mixed types'],ans:2},
+  {q:'What does return 0 in main() indicate?',opts:['Program failed','Function is void','Successful execution','Memory was freed'],ans:2},
+];
+let qIdx=0,score=0;
+function openQuiz(){
+  qIdx=0;score=0;renderQuestion();
+}
+function renderQuestion(){
+  if(qIdx>=quizQuestions.length){
+    openModal(`
+      <span class="modal-tag">Quiz complete</span>
+      <h3>You scored ${score}/${quizQuestions.length}</h3>
+      <div class="modal-body" style="margin-top:1rem;">
+        <p>${score===quizQuestions.length?'🎉 Perfect score! You\'re a C expert.':score>=3?'Good work! Keep practicing to master C.':'Keep studying — the concepts will click with practice!'}</p>
+        <div style="margin-top:2rem;height:8px;background:var(--border);border-radius:4px;overflow:hidden;">
+          <div style="height:100%;width:${(score/quizQuestions.length)*100}%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s ease;border-radius:4px;"></div>
+        </div>
+        <p style="margin-top:.5rem;font-size:.7rem;color:var(--text3);">${score}/${quizQuestions.length} correct</p>
+      </div>
+      <div class="modal-nav">
+        <button class="modal-nav-btn" onclick="openQuiz()">Retake quiz</button>
+        <button class="modal-nav-btn primary" onclick="closeModal({target:document.getElementById('modalOverlay')})">Done</button>
+      </div>`);
+    return;
+  }
+  const q=quizQuestions[qIdx];
+  openModal(`
+    <span class="modal-tag">Quiz — Question ${qIdx+1} of ${quizQuestions.length}</span>
+    <h3 style="font-size:1.2rem;">${q.q}</h3>
+    <div class="modal-body" style="margin-top:1.5rem;">
+      ${q.opts.map((o,i)=>`<button class="quiz-option" onclick="answerQuiz(this,${i},${q.ans})">${o}</button>`).join('')}
+    </div>`);
+}
+function answerQuiz(btn,chosen,correct){
+  document.querySelectorAll('.quiz-option').forEach(b=>b.disabled=true);
+  if(chosen===correct){btn.classList.add('correct');score++;showToast('Correct! ✓','success');}
+  else{btn.classList.add('wrong');document.querySelectorAll('.quiz-option')[correct].classList.add('correct');showToast('Incorrect — see highlighted answer','error');}
+  setTimeout(()=>{qIdx++;renderQuestion();},1400);
+}
+
+/* ─── ENROLL MODAL ─── */
+function openEnroll(){
+  openModal(`
+    <span class="modal-tag">Free enrollment</span>
+    <h3>Start learning C today</h3>
+    <div class="modal-body">
+      <p style="margin-bottom:1.5rem;">No credit card. No setup. Just you and C.</p>
+      <div class="enroll-form" id="enrollForm">
+        <div><label>Your name</label><input type="text" id="eName" placeholder="e.g. Alice Sharma" /></div>
+        <div><label>Email address</label><input type="email" id="eEmail" placeholder="alice@example.com" /></div>
+        <div><label>Experience level</label>
+          <select id="eLevel">
+            <option value="">Select level…</option>
+            <option>Complete beginner</option>
+            <option>Know another language</option>
+            <option>Some C experience</option>
+          </select>
+        </div>
+        <div><label>Goal</label><input type="text" id="eGoal" placeholder="e.g. Build a systems project, pass an exam…" /></div>
+      </div>
+    </div>
+    <div class="modal-nav">
+      <button class="modal-nav-btn" onclick="closeModal({target:document.getElementById('modalOverlay')})">Maybe later</button>
+      <button class="modal-nav-btn primary" onclick="submitEnroll()">Begin learning →</button>
+    </div>`);
+}
+function submitEnroll(){
+  const name=document.getElementById('eName').value.trim();
+  const email=document.getElementById('eEmail').value.trim();
+  if(!name||!email){showToast('Please fill in name and email','error');return;}
+  if(!email.includes('@')){showToast('Enter a valid email','error');return;}
+  closeModal({target:document.getElementById('modalOverlay')});
+  setTimeout(()=>{
+    openModal(`
+      <span class="modal-tag">Welcome aboard!</span>
+      <h3>You're enrolled, ${name.split(' ')[0]}! 🎉</h3>
+      <div class="modal-body" style="margin-top:1rem;">
+        <p>A welcome email is on its way to <strong style="color:var(--accent)">${email}</strong>.</p>
+        <p style="margin-top:1rem;">Your learning path starts with Module 01 — C Basics. Click below to open your first lesson right now.</p>
+      </div>
+      <div class="modal-nav">
+        <button class="modal-nav-btn primary" onclick="closeModal({target:document.getElementById('modalOverlay')});setTimeout(()=>openLesson(0),300);">Open Lesson 1 →</button>
+      </div>`);
+    showToast(`Welcome, ${name.split(' ')[0]}! Let's learn C.`,'success');
+  },350);
+}
+</script>
+</body>
+</html>
